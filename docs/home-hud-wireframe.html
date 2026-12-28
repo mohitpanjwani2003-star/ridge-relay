@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ridge Relay — Home + HUD Wireframe Proof</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#e8e2d5;color:#243028;padding:24px}
+h1{font-size:24px;margin-bottom:6px}.note{margin-bottom:20px;color:#526155}
+.frames{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:8px}figcaption{font-weight:700}
+.screen{position:relative;overflow:hidden;border:3px solid #243028;border-radius:18px;background:linear-gradient(#b7d3de 0 52%,#8aa873 52% 72%,#6d8560 72%)}
+.phone{width:390px;height:844px}.pc{width:960px;height:540px}
+.ridge{position:absolute;left:-10%;right:-10%;bottom:22%;height:34%;background:linear-gradient(160deg,transparent 48%,#718c68 49%),linear-gradient(20deg,transparent 48%,#5f7a5c 49%);opacity:.9}
+.sun{position:absolute;top:70px;right:44px;width:64px;height:64px;border-radius:50%;background:#e9c46a}
+.ring{position:absolute;width:92px;height:92px;border:14px solid #d98e4a;border-radius:50%}
+.ring.r1{top:31%;left:16%;border-color:#e9b949;box-shadow:0 0 0 6px rgba(233,185,73,.35),0 0 28px rgba(233,185,73,.8);animation:pulse 1.2s ease-in-out infinite}
+.ring.r2{top:20%;right:18%;width:68px;height:68px;border-width:11px;opacity:.75}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.restart{min-height:56px;min-width:120px;border:0;border-radius:999px;background:#c96f35;color:#fff;font-size:17px;font-weight:800;cursor:pointer;padding:0 20px}
+.glider{position:absolute;top:42%;left:42%;font-size:54px;transform:rotate(-8deg)}
+.topbar{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:3}
+.pill{background:rgba(250,247,238,.94);border-radius:999px;padding:12px 16px;min-height:48px;display:flex;align-items:center;font-weight:700}
+.icon{width:48px;height:48px;min-width:48px;border:0;border-radius:50%;background:rgba(250,247,238,.94);font-size:20px;cursor:pointer}
+.home-panel{position:absolute;left:20px;right:20px;bottom:28px;background:rgba(250,247,238,.96);border-radius:20px;padding:22px;text-align:center;z-index:3}
+.pc .home-panel{left:50%;right:auto;transform:translateX(-50%);width:460px;bottom:24px;padding:18px}
+.logo{font-size:42px;letter-spacing:.02em;color:#31513f}.tag{margin:8px 0 18px;color:#526155}
+.play{width:100%;min-height:64px;border:0;border-radius:16px;background:#c96f35;color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.row{display:flex;gap:12px;margin-top:12px}.row button{flex:1;min-height:52px;border:2px solid #8aa873;border-radius:14px;background:#fff;font-weight:700;cursor:pointer}
+.hud-bottom{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:3}
+.hint{background:rgba(36,48,40,.82);color:#fff;border-radius:999px;padding:12px 16px;min-height:48px;display:flex;align-items:center}
+.landing{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);background:#e9c46a;border:3px dashed #8a6d2f;border-radius:12px;padding:10px 18px;font-weight:800}
+</style></head><body>
+<h1>Ridge Relay — Home + HUD Wireframe</h1>
+<p class="note">Natural colours, matte (plastic nahi) · 48px+ touch targets · safe margin 16px · kuch cut/overlap nahi · 60–90s loop</p>
+<div class="frames">
+<figure><figcaption>Phone Home — 390×844</figcaption><div class="screen phone">
+<div class="sun"></div><div class="ridge"></div><div class="ring r1"></div><div class="ring r2"></div><div class="glider">🪂</div>
+<div class="topbar"><span class="pill">Best 1,240</span><button class="icon" aria-label="Sound">♪</button></div>
+<div class="home-panel"><div class="logo">RIDGE RELAY</div><p class="tag">Glide through the rings.<br>Land on the ridge pad.</p>
+<button class="play">▶ &nbsp;PLAY</button><div class="row"><button>Levels</button><button>How to play</button></div>
+<p class="tag" style="margin:14px 0 0">Drag to steer · 60–90 seconds</p></div>
+</div></figure>
+
+<figure><figcaption>Phone HUD — 390×844</figcaption><div class="screen phone">
+<div class="sun"></div><div class="ridge"></div><div class="ring r1"></div><div class="ring r2"></div><div class="glider">🪂</div><div class="landing">LAND HERE</div>
+<div class="topbar"><span class="pill">Score 350</span><span class="pill">◷ 0:42</span><button class="icon" aria-label="Pause">❚❚</button></div>
+<div class="hud-bottom"><span class="hint">↔ Drag to steer</span><button class="restart" aria-label="Restart">↻ Restart</button></div>
+</div></figure>
+
+<figure><figcaption>PC Home — 960×540 frame (1280×720 design, scaled)</figcaption><div class="screen pc">
+<div class="sun"></div><div class="ridge"></div><div class="ring r1"></div><div class="ring r2"></div><div class="glider">🪂</div>
+<div class="topbar"><span class="pill">Best 1,240</span><button class="icon" aria-label="Sound">♪</button></div>
+<div class="home-panel"><div class="logo">RIDGE RELAY</div><p class="tag">Glide through the rings. Land on the ridge pad.</p>
+<button class="play">▶ &nbsp;PLAY</button><div class="row"><button>Levels</button><button>How to play</button></div></div>
+</div></figure>
+
+<figure><figcaption>PC HUD — 960×540 frame (1280×720 design, scaled)</figcaption><div class="screen pc">
+<div class="sun"></div><div class="ridge"></div><div class="ring r1"></div><div class="ring r2"></div><div class="glider">🪂</div><div class="landing">LAND HERE</div>
+<div class="topbar"><span class="pill">Score 350</span><span class="pill">◷ 0:42</span><button class="icon" aria-label="Pause">❚❚</button></div>
+<div class="hud-bottom"><span class="hint">↔ Drag / ← → to steer</span><button class="restart" aria-label="Restart">↻ Restart</button></div>
+</div></figure>
+</div></body></html>
