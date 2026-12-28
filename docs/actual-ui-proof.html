@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ridge Relay - Actual Home + HUD proof</title><style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:#2f4638;color:#f7f1e3;padding:20px}
+h2{font-size:16px;margin:0 0 8px}.grid{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.frame .screen{position:relative;overflow:hidden;border-radius:18px;background:#b7d3de;color:#2f4638;box-shadow:0 8px 30px #0006}
+.phone .screen{width:390px;height:844px;max-width:92vw}.pc .screen{width:960px;height:540px;max-width:96vw}
+.sky{position:absolute;inset:0}.sun{position:absolute;right:12%;top:8%;width:64px;height:64px;border-radius:50%;background:#e9c46a}
+.ridge{position:absolute;left:-10%;right:-10%;bottom:0;border-radius:50% 50% 0 0}.r1{height:42%;background:#8aa873}.r2{height:28%;background:#5f7a5c}
+.glider{position:absolute;left:50%;top:6%;width:300px;transform:translateX(-50%)}.glider svg,.ring svg,.pad svg{width:100%;height:auto;display:block}
+.glider.small{top:44%;width:190px}h1{position:absolute;top:27%;width:100%;text-align:center;font-size:54px;margin:0}
+.sub{position:absolute;top:calc(27% + 68px);width:100%;text-align:center;font-size:20px;margin:0;padding:0 16px}
+.panel{position:absolute;left:50%;top:52%;transform:translateX(-50%);width:340px;max-width:88%;background:#f7f1e3ee;border-radius:18px;padding:18px;display:grid;gap:14px;text-align:center}
+button{min-height:52px;border:0;border-radius:14px;background:#718c68;color:#fff;font-size:22px;cursor:pointer;padding:0 18px}
+button.play{min-height:64px;background:#c96f35;font-size:30px;font-weight:700}.panel p{margin:0;font-size:18px}
+.pc h1{top:20%}.pc .sub{top:calc(20% + 68px)}.pc .panel{top:44%}.pc .glider{width:240px;top:2%}
+.topbar{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:12px;align-items:center;z-index:5}
+.pill{background:#f7f1e3ee;border-radius:14px;min-height:56px;display:flex;align-items:center;padding:0 22px;font-size:26px;font-weight:600}
+.sp{flex:1}.pause{min-height:56px}.msg{position:absolute;top:84px;width:100%;text-align:center;font-size:22px;margin:0;z-index:5}
+.ring{position:absolute}.ring1{left:16%;top:26%;width:150px}.ring2{right:14%;top:38%;width:104px;opacity:.75}
+.pad{position:absolute;right:8%;bottom:9%;width:220px}.pop{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:40px;font-weight:800;color:#c96f35}
+.hint{position:absolute;left:16px;bottom:16px;min-height:48px;display:flex;align-items:center;font-size:19px;background:#f7f1e3cc;padding:0 14px;border-radius:12px}
+.restart{position:absolute;right:16px;bottom:16px;min-width:160px;min-height:64px;background:#c96f35;font-weight:700}
+</style></head><body><p>Shizuka actual UI proof - same layout, palette and assets as scenes/ui/home.tscn + hud.tscn. Natural matte colours, 48px+ targets, 16px margins, centre kept clear.</p>
+<div class="grid"><section class="frame phone"><h2>Phone Home 390x844</h2><div class="screen"><div class="sky"><div class="sun"></div><div class="ridge r1"></div><div class="ridge r2"></div>
+<div class="glider"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+<path d="M240 118 L30 52 Q18 48 26 62 L92 150 Q104 166 128 160 L240 138 Z" fill="#f3ead8" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M240 118 L450 52 Q462 48 454 62 L388 150 Q376 166 352 160 L240 138 Z" fill="#efe2cb" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M30 52 L92 150 L128 160 L70 58 Z" fill="#c96f35"/>
+<path d="M450 52 L388 150 L352 160 L410 58 Z" fill="#c96f35"/>
+<ellipse cx="240" cy="128" rx="34" ry="78" fill="#f7f1e3" stroke="#8a6a4a" stroke-width="5"/>
+<ellipse cx="240" cy="96" rx="17" ry="30" fill="#7fa8b8"/>
+<path d="M240 196 L188 228 L292 228 Z" fill="#d98e4a" stroke="#8a6a4a" stroke-width="4"/>
+</svg>
+</div><h1>Ridge Relay</h1><p class="sub">Glide through the rings. Land on the pad.</p>
+<div class="panel"><button class="play">Play</button><button>How to play</button><button>Sound: On</button><p>Best score: -</p></div></div></div></section><section class="frame phone"><h2>Phone HUD 390x844</h2><div class="screen"><div class="sky"><div class="sun"></div><div class="ridge r1"></div><div class="ridge r2"></div>
+<div class="topbar"><span class="pill">Score&nbsp; 40</span><span class="sp"></span><span class="pill">42 s</span><button class="pause">Pause</button></div>
+<p class="msg">Ring! +20</p><div class="ring ring1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<circle cx="120" cy="120" r="92" fill="none" stroke="#e9c46a" stroke-width="26"/>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#c96f35" stroke-width="26" stroke-dasharray="42 84" opacity="0.85"/>
+<circle cx="120" cy="120" r="74" fill="none" stroke="#fff6df" stroke-width="4" opacity="0.8"/>
+</svg>
+</div><div class="ring ring2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<circle cx="120" cy="120" r="92" fill="none" stroke="#e9c46a" stroke-width="26"/>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#c96f35" stroke-width="26" stroke-dasharray="42 84" opacity="0.85"/>
+<circle cx="120" cy="120" r="74" fill="none" stroke="#fff6df" stroke-width="4" opacity="0.8"/>
+</svg>
+</div>
+<div class="glider small"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+<path d="M240 118 L30 52 Q18 48 26 62 L92 150 Q104 166 128 160 L240 138 Z" fill="#f3ead8" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M240 118 L450 52 Q462 48 454 62 L388 150 Q376 166 352 160 L240 138 Z" fill="#efe2cb" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M30 52 L92 150 L128 160 L70 58 Z" fill="#c96f35"/>
+<path d="M450 52 L388 150 L352 160 L410 58 Z" fill="#c96f35"/>
+<ellipse cx="240" cy="128" rx="34" ry="78" fill="#f7f1e3" stroke="#8a6a4a" stroke-width="5"/>
+<ellipse cx="240" cy="96" rx="17" ry="30" fill="#7fa8b8"/>
+<path d="M240 196 L188 228 L292 228 Z" fill="#d98e4a" stroke="#8a6a4a" stroke-width="4"/>
+</svg>
+</div><div class="pad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+<ellipse cx="180" cy="112" rx="160" ry="88" fill="#718c68" stroke="#43583f" stroke-width="6"/>
+<ellipse cx="180" cy="112" rx="112" ry="58" fill="none" stroke="#f7f1e3" stroke-width="10"/>
+<ellipse cx="180" cy="112" rx="42" ry="22" fill="none" stroke="#e9c46a" stroke-width="9"/>
+<path d="M52 58 L52 14 L92 26 L52 40" fill="#c96f35"/><path d="M308 58 L308 14 L268 26 L308 40" fill="#c96f35"/>
+</svg>
+</div><div class="pop">+20</div>
+<span class="hint">Drag to steer</span><button class="restart">Restart</button></div></div></section><section class="frame pc"><h2>PC Home</h2><div class="screen"><div class="sky"><div class="sun"></div><div class="ridge r1"></div><div class="ridge r2"></div>
+<div class="glider"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+<path d="M240 118 L30 52 Q18 48 26 62 L92 150 Q104 166 128 160 L240 138 Z" fill="#f3ead8" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M240 118 L450 52 Q462 48 454 62 L388 150 Q376 166 352 160 L240 138 Z" fill="#efe2cb" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M30 52 L92 150 L128 160 L70 58 Z" fill="#c96f35"/>
+<path d="M450 52 L388 150 L352 160 L410 58 Z" fill="#c96f35"/>
+<ellipse cx="240" cy="128" rx="34" ry="78" fill="#f7f1e3" stroke="#8a6a4a" stroke-width="5"/>
+<ellipse cx="240" cy="96" rx="17" ry="30" fill="#7fa8b8"/>
+<path d="M240 196 L188 228 L292 228 Z" fill="#d98e4a" stroke="#8a6a4a" stroke-width="4"/>
+</svg>
+</div><h1>Ridge Relay</h1><p class="sub">Glide through the rings. Land on the pad.</p>
+<div class="panel"><button class="play">Play</button><button>How to play</button><button>Sound: On</button><p>Best score: -</p></div></div></div></section><section class="frame pc"><h2>PC HUD</h2><div class="screen"><div class="sky"><div class="sun"></div><div class="ridge r1"></div><div class="ridge r2"></div>
+<div class="topbar"><span class="pill">Score&nbsp; 40</span><span class="sp"></span><span class="pill">42 s</span><button class="pause">Pause</button></div>
+<p class="msg">Ring! +20</p><div class="ring ring1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<circle cx="120" cy="120" r="92" fill="none" stroke="#e9c46a" stroke-width="26"/>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#c96f35" stroke-width="26" stroke-dasharray="42 84" opacity="0.85"/>
+<circle cx="120" cy="120" r="74" fill="none" stroke="#fff6df" stroke-width="4" opacity="0.8"/>
+</svg>
+</div><div class="ring ring2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<circle cx="120" cy="120" r="92" fill="none" stroke="#e9c46a" stroke-width="26"/>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#c96f35" stroke-width="26" stroke-dasharray="42 84" opacity="0.85"/>
+<circle cx="120" cy="120" r="74" fill="none" stroke="#fff6df" stroke-width="4" opacity="0.8"/>
+</svg>
+</div>
+<div class="glider small"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240">
+<path d="M240 118 L30 52 Q18 48 26 62 L92 150 Q104 166 128 160 L240 138 Z" fill="#f3ead8" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M240 118 L450 52 Q462 48 454 62 L388 150 Q376 166 352 160 L240 138 Z" fill="#efe2cb" stroke="#8a6a4a" stroke-width="5"/>
+<path d="M30 52 L92 150 L128 160 L70 58 Z" fill="#c96f35"/>
+<path d="M450 52 L388 150 L352 160 L410 58 Z" fill="#c96f35"/>
+<ellipse cx="240" cy="128" rx="34" ry="78" fill="#f7f1e3" stroke="#8a6a4a" stroke-width="5"/>
+<ellipse cx="240" cy="96" rx="17" ry="30" fill="#7fa8b8"/>
+<path d="M240 196 L188 228 L292 228 Z" fill="#d98e4a" stroke="#8a6a4a" stroke-width="4"/>
+</svg>
+</div><div class="pad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220">
+<ellipse cx="180" cy="112" rx="160" ry="88" fill="#718c68" stroke="#43583f" stroke-width="6"/>
+<ellipse cx="180" cy="112" rx="112" ry="58" fill="none" stroke="#f7f1e3" stroke-width="10"/>
+<ellipse cx="180" cy="112" rx="42" ry="22" fill="none" stroke="#e9c46a" stroke-width="9"/>
+<path d="M52 58 L52 14 L92 26 L52 40" fill="#c96f35"/><path d="M308 58 L308 14 L268 26 L308 40" fill="#c96f35"/>
+</svg>
+</div><div class="pop">+20</div>
+<span class="hint">Drag to steer</span><button class="restart">Restart</button></div></div></section></div></body></html>
