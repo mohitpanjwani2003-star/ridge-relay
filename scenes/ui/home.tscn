@@ -1,8 +1,19 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/home.gd" id="1"]
 [ext_resource type="Texture2D" path="res://art/environment/ridge.svg" id="2"]
 [ext_resource type="Texture2D" path="res://art/glider/glider.svg" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="howstyle"]
+bg_color = Color(0.16, 0.23, 0.19, 1)
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="Home" type="Control"]
 layout_mode = 3
@@ -57,12 +68,16 @@ layout_mode = 1
 anchor_top = 0.3
 anchor_right = 1.0
 anchor_bottom = 0.3
+offset_left = 16.0
 offset_top = 76.0
-offset_bottom = 112.0
+offset_right = -16.0
+offset_bottom = 146.0
 theme_override_colors/font_color = Color(0.26, 0.35, 0.25, 1)
 theme_override_font_sizes/font_size = 22
 text = "Glide through the rings. Land on the pad."
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -107,17 +122,30 @@ horizontal_alignment = 1
 visible = false
 layout_mode = 1
 anchor_left = 0.5
-anchor_top = 0.52
+anchor_top = 0.58
 anchor_right = 0.5
-anchor_bottom = 0.52
+anchor_bottom = 0.58
 offset_left = -170.0
-offset_top = 264.0
+offset_top = -120.0
 offset_right = 170.0
-offset_bottom = 364.0
+offset_bottom = 120.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("howstyle")
 
-[node name="HowLabel" type="Label" parent="HowPanel"]
+[node name="VBox" type="VBoxContainer" parent="HowPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-text = "Drag to steer the glider. Pass every golden ring, then land on the green pad before time runs out."
+theme_override_constants/separation = 12
+
+[node name="HowLabel" type="Label" parent="HowPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.92, 1)
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+text = "Drag to steer the glider.\nPass every ring, then land on the pad before time runs out."
 autowrap_mode = 2
+
+[node name="CloseButton" type="Button" parent="HowPanel/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Close"
