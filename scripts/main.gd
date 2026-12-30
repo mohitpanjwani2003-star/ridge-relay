@@ -13,11 +13,20 @@ var elapsed := 0.0
 var touch_steer := 0.0
 var touch_lift := 0.0
 var message_timer := 0.0
+var finished := false
+var best_score := 0
+var sound_on := true
+var drag_steer := 0.0
+var drag_lift := 0.0
+var audio_players := {}
+const SAVE_PATH := "user://ridge_relay.cfg"
 const DEFAULT_MESSAGE := "Glide through the rings, land on the pad."
 
 func _ready() -> void:
 	glider = $Glider
 	smoke = OS.get_cmdline_user_args().has("smoke")
+	_load_save()
+	_build_audio()
 	if smoke:
 		Engine.time_scale = 8.0
 	_build_rings()
@@ -32,8 +41,8 @@ func _ready() -> void:
 func _build_rings() -> void:
 	for i in range(12):
 		var ring := CSGTorus3D.new()
-		ring.inner_radius = 2.4
-		ring.outer_radius = 3.0
+		ring.inner_radius = 2.75
+		ring.outer_radius = 3.25
 		ring.rotation_degrees = Vector3(90, 0, 0)
 		ring.position = Vector3(sin(i * 1.2) * 6.0, 3.5 + (i % 2) * 1.5, -40.0 - i * 55.0)
 		add_child(ring)
@@ -103,8 +112,12 @@ func _physics_process(delta: float) -> void:
 		lift += 1.0
 	if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
 		lift -= 1.0
-	steer += touch_steer
-	lift += touch_lift
+	steer += touch_steer + drag_steer
+	lift += touch_lift + drag_lift
+	drag_steer = move_toward(drag_steer, 0.0, delta * 4.0)
+	drag_lift = move_toward(drag_lift, 0.0, delta * 4.0)
+	steer = clamp(steer, -1.5, 1.5)
+	lift = clamp(lift, -1.5, 1.5)
 	if smoke:
 		var target := Vector3(0, 3, -720)
 		for r in rings:
@@ -113,38 +126,40 @@ func _physics_process(delta: float) -> void:
 				break
 		steer = clamp((target.x - glider.position.x) * 0.3, -1.0, 1.0)
 		lift = clamp((target.y - glider.position.y) * 0.3, -1.0, 1.0)
-	glider.position.x = clamp(glider.position.x + steer * 10.0 * delta, -14.0, 14.0)
-	glider.position.y = clamp(glider.position.y + lift * 6.0 * delta - 0.4 * delta, 1.0, 10.0)
+	glider.position.x = clamp(glider.position.x + steer * 14.0 * delta, -14.0, 14.0)
+	glider.position.y = clamp(glider.position.y + lift * 8.5 * delta - 0.4 * delta, 1.0, 10.0)
 	glider.position.z -= 11.0 * delta
 	$Camera3D.position = glider.position + Vector3(0, 3.2, 13.0)
 	$Camera3D.look_at(glider.position + Vector3(0, 0.5, -10.0))
 	glider.rotation.z = -steer * 0.45
 	for r in rings:
+		var cam_dz := (glider.position.z + 13.0) - r.node.position.z
+		if cam_dz < 4.0:
+			r.node.visible = false
+		elif cam_dz < 10.0 and r.has("material"):
+			r.material.albedo_color.a = clamp((cam_dz - 4.0) / 6.0, 0.1, 1.0) * 0.92
 		if not r.passed and glider.position.distance_to(r.node.position) < 3.2:
 			r.passed = true
 			score += 20
+			_play("ring")
 			r.node.visible = false
 			_set_message("Ring! +20")
 		elif not r.passed and not r.missed and glider.position.z < r.node.position.z - 3.2:
 			r.missed = true
+			_play("missed")
 			_set_message("Ring missed — keep gliding, or tap Restart (R) to retry")
-	if glider.position.z <= -714.0 and abs(glider.position.x) < 5.0:
-		delivered = true
-		score += 50 + int(max(time_left, 0.0))
-		_set_message("Delivered! Final score: %d — tap Restart (or press R on keyboard) to fly again" % score, 999.0)
-		print("Ridge Relay delivered score=", score)
-		if smoke:
-			print("Ridge Relay smoke ok score=", score)
-			get_tree().quit()
+	if glider.position.z <= -714.0 and not finished:
+		if abs(glider.position.x) < 5.0:
+			score += 50 + int(max(time_left, 0.0))
+			_finish("delivered")
+		else:
+			_finish("landing_missed")
 	if Input.is_key_pressed(KEY_R):
 		_restart()
 	score_label.text = "Score: %d" % score
 	timer_label.text = "Time: %d" % int(max(time_left, 0.0))
-	if time_left <= 0.0 and not delivered:
-		_set_message("Time up. Score: %d — tap Restart (or press R on keyboard) to try again" % score, 999.0)
-		if smoke:
-			print("Ridge Relay smoke timeout score=", score)
-			get_tree().quit()
+	if time_left <= 0.0 and not finished:
+		_finish("time_up")
 
 func _matte(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -157,8 +172,10 @@ func _matte(color: Color) -> StandardMaterial3D:
 func _apply_natural_materials() -> void:
 	glider.material_override = _matte(Color(0.68, 0.36, 0.24))
 	$Ground.material_override = _matte(Color(0.34, 0.44, 0.28))
-	var brass := _matte(Color(0.72, 0.56, 0.30))
 	for r in rings:
+		var brass := _matte(Color(0.72, 0.56, 0.30, 0.92))
+		brass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		r["material"] = brass
 		r.node.material_override = brass
 
 func _touch_button(parent: Control, text: String, steer_v: float, lift_v: float) -> void:
@@ -173,10 +190,13 @@ func _touch_button(parent: Control, text: String, steer_v: float, lift_v: float)
 		touch_lift -= lift_v)
 	parent.add_child(b)
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
-		touch_steer = clamp(event.relative.x * 0.05, -1.0, 1.0)
-		touch_lift = clamp(-event.relative.y * 0.05, -1.0, 1.0)
+		drag_steer = clamp(event.relative.x * 0.14, -1.4, 1.4)
+		drag_lift = clamp(-event.relative.y * 0.14, -1.4, 1.4)
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		drag_steer = clamp(event.relative.x * 0.14, -1.4, 1.4)
+		drag_lift = clamp(-event.relative.y * 0.14, -1.4, 1.4)
 
 func _build_scenery() -> void:
 	var trunk_m := StandardMaterial3D.new(); trunk_m.albedo_color = Color(0.38,0.29,0.20); trunk_m.roughness=1.0; trunk_m.metallic_specular=0.15
@@ -200,3 +220,69 @@ func _build_scenery() -> void:
 		var top := CSGSphere3D.new(); top.radius=1.8; top.position=tree.position+Vector3(0,2.4,0); top.material_override=leaf_m; add_child(top)
 		if i % 6 == 0:
 			var hill := CSGSphere3D.new(); hill.radius=14.0; hill.position=Vector3(side*34.0,-6.0,-40.0-i*12.0); hill.material_override=rock_m; add_child(hill)
+
+func _load_save() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		best_score = int(cfg.get_value("scores", "best", 0))
+		sound_on = bool(cfg.get_value("settings", "sound_on", true))
+	AudioServer.set_bus_mute(0, not sound_on)
+
+func _save_best() -> void:
+	if score > best_score:
+		best_score = score
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("scores", "best", best_score)
+	cfg.set_value("settings", "sound_on", sound_on)
+	cfg.save(SAVE_PATH)
+
+func _finish(outcome: String) -> void:
+	if finished:
+		return
+	finished = true
+	delivered = true
+	_save_best()
+	if outcome == "delivered":
+		_play("delivered")
+		_set_message("Delivered! Final score: %d (Best: %d) — tap Restart (or press R on keyboard) to fly again" % [score, best_score], 999.0)
+	elif outcome == "landing_missed":
+		_play("landing_missed")
+		_set_message("Landing missed! Final score: %d (Best: %d) — tap Restart (or press R on keyboard) to try again" % [score, best_score], 999.0)
+	else:
+		_play("time_up")
+		_set_message("Time up. Score: %d (Best: %d) — tap Restart (or press R on keyboard) to try again" % [score, best_score], 999.0)
+	print("Ridge Relay finished outcome=", outcome, " score=", score, " best=", best_score)
+	if smoke:
+		print("Ridge Relay smoke ok score=", score)
+		get_tree().quit()
+
+func _make_tone(freq: float, seconds: float) -> AudioStreamWAV:
+	var rate := 22050
+	var frames := int(rate * seconds)
+	var data := PackedByteArray()
+	data.resize(frames * 2)
+	for i in range(frames):
+		var env := sin(PI * float(i) / float(frames))
+		var sample := int(sin(TAU * freq * float(i) / float(rate)) * 0.45 * env * 32767.0)
+		data.encode_s16(i * 2, sample)
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.stereo = false
+	stream.data = data
+	return stream
+
+func _build_audio() -> void:
+	var tones := {"start": [660.0, 0.2], "ring": [880.0, 0.18], "missed": [220.0, 0.25],
+		"delivered": [1320.0, 0.45], "landing_missed": [160.0, 0.5], "time_up": [300.0, 0.4]}
+	for key in tones:
+		var player := AudioStreamPlayer.new()
+		player.stream = _make_tone(tones[key][0], tones[key][1])
+		add_child(player)
+		audio_players[key] = player
+	_play("start")
+
+func _play(key: String) -> void:
+	if sound_on and audio_players.has(key):
+		audio_players[key].play()
