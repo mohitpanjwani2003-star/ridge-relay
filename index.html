@@ -59,7 +59,7 @@ function terrainH(x,z){const ax=Math.abs(x);
 function terrainColor(x,z,h){const n=fbm(x*.4,z*.4),ax=Math.abs(x);
  const strata=0.5+0.5*Math.sin(h*2.4+n*5);
  let c;
- if(h>18)c=[.90,.93,.96];
+ if(h>18)c=[.76,.80,.84];
  else if(h>8.5)c=lerp3([.36,.30,.25],[.56,.45,.34],strata);
  else if(h>3)c=lerp3([.32,.36,.20],[.50,.43,.28],strata*.75);
  else if(ax<6.5)c=[.68,.60,.44];
@@ -114,7 +114,7 @@ function buildStatic(){const b=new Builder();
  for(let i=0;i<230;i++){const side=i%2?1:-1;
   const x=side*(10+hash(i,3)*11),z=-6-i*3.3-hash(i,7)*6;
   const y=terrainH(x,z),s=.75+hash(i,11)*1.25;
-  b.disc(x-1.1*s,y+0.06,z+0.4,1.9*s,1.1*s,[.10,.18,.10],0); /* soft tree shadow */
+  b.disc(x-1.1*s,y+0.06,z+0.4,1.45*s,.9*s,[.17,.27,.15],0); /* soft tree shadow */
   b.cyl(x,y-.2,z,.15*s,1.6*s,6,[.28,.18,.10],0);
   b.cone(x,y+.9*s,z,1.6*s,2.6*s,9,[.09,.26,.13],.04,i);
   b.cone(x,y+2.2*s,z,1.2*s,2.3*s,9,[.12,.34,.16],.04,i+50);
@@ -332,7 +332,7 @@ function drawMesh(mesh,model,vp,cam,o){o=o||{};
 function drawParticles(vp){
  const data=[];
  for(let i=0;i<22;i++){const cz=gz-((i*53)%380)-30;
-  data.push((hash(i,7)-.5)*170,32+hash(i,9)*15,cz,1,1,1,.16,95+hash(i,11)*70);} /* cloud sprites */
+  data.push((hash(i,7)-.5)*170,32+hash(i,9)*15,cz,1,1,1,.09,70+hash(i,11)*55);} /* cloud sprites */
  for(const d of dust)data.push(d.x,d.y,d.z,1,.95,.8,.20,5);
  for(const p of particles){const f=1-p.life/p.max;
   data.push(p.x,p.y,p.z,p.col[0],p.col[1],p.col[2],(p.alpha===undefined?.85:p.alpha)*f,p.size+(p.grow||0)*p.life);}
@@ -348,7 +348,7 @@ function drawParticles(vp){
  gl.drawArrays(gl.POINTS,0,data.length/8);
  gl.depthMask(true);gl.disable(gl.BLEND);gl.deleteBuffer(buf);}
 function draw(){if(!gl)return;
- const cam=[gx*0.82,gy+3.6,gz+14.5];
+ const cam=[gx*0.82,gy+3.1,gz+12.3];
  const view=lookAt(cam,[gx,gy+0.3,gz-12],[0,1,0]);
  const vp=mul(persp(1.08,W/H,0.1,950),view);
  gl.clearColor(0.50,0.70,0.88,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -362,8 +362,8 @@ function draw(){if(!gl)return;
   drawMesh(buffers.torus,mul(trans(r.x,r.y,r.z),rotZ(T*.7+i)),vp,cam,
    {emissive:r.missed?0.05:1.35,metal:.6,detail:2.5});}
  /* jet soft shadow on ground/river */
- const shA=clamp(0.42-gy*0.03,0.14,0.4),shS=1+gy*0.10;
- drawMesh(buffers.shadow,mul(trans(gx-1.6,0.09,gz-1),scaleM(4.6*shS,1,2.0*shS)),vp,cam,{alpha:shA,detail:0});
+ const shA=clamp(0.24-gy*0.018,0.07,0.24),shS=1+gy*0.10;
+ drawMesh(buffers.shadow,mul(trans(gx-1.6,0.09,gz-1),scaleM(3.3*shS,1,1.35*shS)),vp,cam,{alpha:shA,detail:0});
  const model=mul(trans(gx,gy,gz),mul(rotZ(-steer*.52),mul(rotY(-steer*.24),rotX(lift*.16))));
  drawMesh(buffers.jet,model,vp,cam,{metal:.85,detail:3.2});
  const flick=1+Math.sin(T*42)*.16+Math.random()*.08;
