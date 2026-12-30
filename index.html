@@ -60,9 +60,9 @@ function terrainColor(x,z,h){const n=fbm(x*.4,z*.4),ax=Math.abs(x);
  const strata=0.5+0.5*Math.sin(h*2.4+n*5);
  let c;
  if(h>18)c=[.76,.80,.84];
- else if(h>8.5)c=lerp3([.36,.30,.25],[.56,.45,.34],strata);
- else if(h>3)c=lerp3([.32,.36,.20],[.50,.43,.28],strata*.75);
- else if(ax<6.5)c=[.68,.60,.44];
+ else if(h>8.5)c=lerp3([.50,.21,.10],[.80,.44,.20],strata);
+ else if(h>3)c=lerp3([.56,.29,.14],[.74,.50,.27],strata);
+ else if(ax<8.5)c=[.80,.63,.42];
  else c=lerp3([.16,.32,.14],[.34,.46,.20],n);
  const ao=clamp(0.72+h*0.02,0.72,1);const v=(.86+n*.28)*ao;
  return[c[0]*v,c[1]*v,c[2]*v];}
@@ -111,21 +111,21 @@ function buildStatic(){const b=new Builder();
   const p=(xx,zz)=>[xx,terrainH(xx,zz),zz];
   const h=terrainH(x+1.2,z-2);
   b.quad(p(x,z),p(x+2.4,z),p(x+2.4,z-4),p(x,z-4),terrainColor(x+1.2,z-2,h),h>18?.3:.05);}
- for(let i=0;i<230;i++){const side=i%2?1:-1;
-  const x=side*(10+hash(i,3)*11),z=-6-i*3.3-hash(i,7)*6;
+ for(let i=0;i<140;i++){const side=i%2?1:-1;
+  const x=side*(11+hash(i,3)*10),z=-6-i*5.4-hash(i,7)*6;
   const y=terrainH(x,z),s=.75+hash(i,11)*1.25;
   b.disc(x-1.1*s,y+0.06,z+0.4,1.45*s,.9*s,[.17,.27,.15],0); /* soft tree shadow */
   b.cyl(x,y-.2,z,.15*s,1.6*s,6,[.28,.18,.10],0);
   b.cone(x,y+.9*s,z,1.6*s,2.6*s,9,[.09,.26,.13],.04,i);
   b.cone(x,y+2.2*s,z,1.2*s,2.3*s,9,[.12,.34,.16],.04,i+50);
   b.cone(x,y+3.4*s,z,.8*s,2*s,9,[.17,.44,.20],.07,i+99);}
- for(let i=0;i<110;i++){const side=i%2?1:-1,x=side*(6.8+hash(i,21)*14),z=-5-i*6.8;
+ for(let i=0;i<160;i++){const side=i%2?1:-1,x=side*(6.2+hash(i,21)*10),z=-5-i*4.7;
   const y=terrainH(x,z),r=.3+hash(i,31)*1.2;
   b.disc(x-.5,y+0.05,z,r*1.5,r,[.16,.20,.14],0);
   b.sphere(x,y+r*.22,z,r,r*.7,r,[.44,.42,.39],.2,i+7);}
  return b.v;}
 function buildRiver(){const b=new Builder();
- for(let z=24;z>-768;z-=6){const c=lerp3([.05,.24,.40],[.08,.36,.54],fbm(z*.05,3));
+ for(let z=24;z>-768;z-=6){const c=lerp3([.02,.34,.40],[.04,.55,.55],fbm(z*.05,3));
   b.quad([-5.2,0.02,z],[5.2,0.02,z],[5.2,0.02,z-6],[-5.2,0.02,z-6],c,1);}
  return b.v;}
 function buildTorus(){const b=new Builder(),R=3,r=.2,SEG=40,TUB=12;
@@ -206,11 +206,11 @@ const FS='precision mediump float;varying vec3 vPos;varying vec3 vNorm;varying v
 'float det=fbm(vPos.xz*uDetail+vPos.y*uDetail*0.7);'+ 
 'float det2=fbm(vPos.xz*uDetail*6.0+vPos.yy*3.0);'+ 
 'vec3 albedo=vCol*(0.68+0.62*det)*(0.82+0.36*det2);'+ 
-'float strata=0.5+0.5*sin(vPos.y*2.6+det*7.0);'+ 
-'albedo*=mix(1.0,0.86+0.24*strata,clamp(abs(N.x)+abs(N.z),0.0,1.0)*0.65);'+ 
+'float strata=0.5+0.5*sin(vPos.y*3.6+det*8.0);'+ 
+'albedo*=mix(1.0,0.72+0.48*strata,clamp(abs(N.x)+abs(N.z),0.0,1.0)*0.65);'+ 
 'N=normalize(N+vec3(det2-0.5,0.0,det-0.5)*0.38*(1.0-uMetal));'+ 
 'if(uWater>0.5){N=normalize(vec3(sin(vPos.x*2.8+uTime*2.6)*0.16+sin(vPos.z*1.9-uTime*3.4)*0.11,1.0,cos(vPos.z*2.4+uTime*2.2)*0.16));}'+ 
-'vec3 V=normalize(uCam-vPos);vec3 L=normalize(vec3(0.55,0.72,0.38));'+ 
+'vec3 V=normalize(uCam-vPos);vec3 L=normalize(vec3(0.68,0.42,0.34));'+ 
 'float diff=max(dot(N,L),0.0);float amb=0.20+0.17*max(N.y,0.0);'+ 
 'vec3 Hv=normalize(L+V);float spec=pow(max(dot(N,Hv),0.0),mix(16.0,140.0,vSpec))*vSpec;'+ 
 'float clearcoat=pow(max(dot(N,Hv),0.0),260.0)*vSpec*0.8;'+ 
@@ -219,12 +219,12 @@ const FS='precision mediump float;varying vec3 vPos;varying vec3 vNorm;varying v
 'vec3 specCol=mix(vec3(1.0,0.94,0.82),albedo*2.2,uMetal);'+ 
 'vec3 col=albedo*(amb+diff*1.08)*(1.0-uMetal*0.45)+spec*specCol*0.75+clearcoat*vec3(0.5);'+ 
 'col+=fres*vec3(0.42,0.60,0.78)*(0.07+vSpec*0.30+uMetal*0.55);col+=trans*vec3(0.4,0.75,0.28);'+ 
-'if(uWater>0.5){col=mix(col,vec3(0.50,0.72,0.90),fres*0.78+0.20);'+ 
+'if(uWater>0.5){col=mix(col,vec3(0.32,0.78,0.78),fres*0.78+0.20);'+ 
 'float foam=smoothstep(0.62,0.92,fbm(vec2(vPos.x*1.6,vPos.z*0.32+uTime*1.25)));'+ 
 'col+=foam*vec3(0.20);col+=spec*vec3(1.2,1.05,0.8);}'+ 
 'col+=uEmissive*vCol*(1.5+0.5*sin(uTime*5.0));'+ 
 'float dist=length(uCam-vPos);float fog=1.0-exp(-dist*dist*0.0000032-dist*0.0011);'+ 
-'col=mix(col,vec3(0.72,0.83,0.91),clamp(fog,0.0,1.0));'+ 
+'col=mix(col,vec3(0.88,0.79,0.65),clamp(fog,0.0,1.0));'+ 
 'col*=vec3(1.08,0.99,0.88);col+=(1.0-diff)*vec3(0.0,0.03,0.05);'+ 
 'gl_FragColor=vec4(col,uAlpha);}';
 const PVS='attribute vec3 aPos;attribute vec4 aCol;attribute float aSize;uniform mat4 uVP;varying vec4 vCol;'+ 
@@ -298,7 +298,7 @@ function update(dt){T+=dt;
  gz-=11*dt;
  for(const s of[-1,1]){
   if(Math.random()<.55)particles.push({x:gx+s*3.85,y:gy+.34,z:gz+1.25,vx:s*1.4-steer*2,vy:.3,vz:3.4,
-   life:0,max:1.15,size:8,col:[1,1,1],grav:.2,grow:22,alpha:.13}); /* vapor trails */
+   life:0,max:1.5,size:10,col:[1,1,1],grav:.2,grow:30,alpha:.19}); /* vapor trails */
   if(Math.random()<.4)particles.push({x:gx+s*.34,y:gy+.1,z:gz+3.2,vx:(Math.random()-.5)*1.6,vy:.5+Math.random(),vz:6+Math.random()*4,
    life:0,max:.55,size:4.5,col:[1,.62,.16],grav:-3.5,alpha:1}); /* engine sparks */
   if(Math.random()<dt*7)particles.push({x:gx+s*.34,y:gy+.15,z:gz+3.6,vx:(Math.random()-.5),vy:.7,vz:4.5,
@@ -348,8 +348,8 @@ function drawParticles(vp){
  gl.drawArrays(gl.POINTS,0,data.length/8);
  gl.depthMask(true);gl.disable(gl.BLEND);gl.deleteBuffer(buf);}
 function draw(){if(!gl)return;
- const cam=[gx*0.82,gy+3.1,gz+12.3];
- const view=lookAt(cam,[gx,gy+0.3,gz-12],[0,1,0]);
+ const cam=[gx*0.82,gy+2.45,gz+10.4];
+ const view=lookAt(cam,[gx,gy+0.1,gz-12],[-steer*0.38,1,0]);
  const vp=mul(persp(1.08,W/H,0.1,950),view);
  gl.clearColor(0.50,0.70,0.88,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(prog);
@@ -364,15 +364,15 @@ function draw(){if(!gl)return;
  /* jet soft shadow on ground/river */
  const shA=clamp(0.24-gy*0.018,0.07,0.24),shS=1+gy*0.10;
  drawMesh(buffers.shadow,mul(trans(gx-1.6,0.09,gz-1),scaleM(3.3*shS,1,1.35*shS)),vp,cam,{alpha:shA,detail:0});
- const model=mul(trans(gx,gy,gz),mul(rotZ(-steer*.52),mul(rotY(-steer*.24),rotX(lift*.16))));
- drawMesh(buffers.jet,model,vp,cam,{metal:.85,detail:3.2});
+ const model=mul(trans(gx,gy,gz),mul(rotZ(-steer*.80),mul(rotY(-steer*.30),mul(rotX(lift*.16),scaleM(1.22,1.22,1.22)))));
+ drawMesh(buffers.jet,model,vp,cam,{metal:.85,detail:3.2});  const wm=mul(trans(gx*0.72-7.0,gy+1.15+Math.sin(T*1.3)*.25,gz+5.6),mul(rotZ(-steer*.65-.16),mul(rotY(-steer*.26),scaleM(.98,.98,.98))));  drawMesh(buffers.jet,wm,vp,cam,{metal:.85,detail:3.2});  drawMesh(buffers.glow,wm,vp,cam,{emissive:2.4,alpha:.8,detail:0});
  const flick=1+Math.sin(T*42)*.16+Math.random()*.08;
  drawMesh(buffers.glow,mul(model,scaleM(1,1,flick)),vp,cam,
   {emissive:2.6,alpha:.82,detail:0}); /* emissive engine glow */
  drawParticles(vp);
  drawFX();}
 function drawFX(){const c=fctx;c.clearRect(0,0,W,H);
- const sunX=W*0.80,sunY=H*0.14;
+ const sunX=W*0.80,sunY=H*0.23;
  c.save();c.translate(sunX,sunY);c.rotate(T*0.015);
  for(let i=0;i<12;i++){c.rotate(Math.PI/6);
   const g=c.createLinearGradient(0,0,Math.max(W,H)*0.95,0);
@@ -389,7 +389,7 @@ function drawFX(){const c=fctx;c.clearRect(0,0,W,H);
    const xx=side<0?hash(i*23,1)*W*0.13:W-hash(i*23,1)*W*0.13;
    c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+side*58,yy+12);c.stroke();}}
  const grade=c.createLinearGradient(0,0,0,H);
- grade.addColorStop(0,'rgba(255,176,84,0.12)');grade.addColorStop(.55,'rgba(0,0,0,0)');grade.addColorStop(1,'rgba(0,72,84,0.18)');
+ grade.addColorStop(0,'rgba(255,166,66,0.19)');grade.addColorStop(.55,'rgba(0,0,0,0)');grade.addColorStop(1,'rgba(0,84,92,0.24)');
  c.fillStyle=grade;c.fillRect(0,0,W,H);
  const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*0.38,W/2,H/2,Math.max(W,H)*0.80);
  vg.addColorStop(0,'rgba(8,18,32,0)');vg.addColorStop(1,'rgba(6,15,28,.46)');
