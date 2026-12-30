@@ -61,7 +61,7 @@ function terrainColor(x,z,h){const n=fbm(x*.35,z*.35),ax=Math.abs(x);
  else if(h>9)c=lerp3([.42,.36,.30],[.62,.50,.38],strata);
  else if(h>3.2)c=lerp3([.38,.42,.24],[.55,.48,.32],strata*.8);
  else if(ax<6.5)c=[.76,.68,.50];
- else c=lerp3([.20,.42,.20],[.42,.58,.26],n);
+ else c=lerp3([.13,.34,.15],[.30,.48,.19],n);
  const v=.88+n*.24;return[c[0]*v,c[1]*v,c[2]*v];}
 function lerp3(a,b,t){return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];}
 /* geometry builder: flat-shaded facets, PBR spec per-vertex */
@@ -93,10 +93,10 @@ Builder.prototype.sphere=function(cx,cy,cz,rx,ry,rz,col,spec,seed){const LA=9,LO
   const sh=.86+hash((seed||0)+i,j)*.28,c=[col[0]*sh,col[1]*sh,col[2]*sh];
   this.quad(p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j),c,spec);}};
 function buildStatic(){const b=new Builder();
- for(let z=24;z>-768;z-=8)for(let x=-72;x<72;x+=4){
+ for(let z=24;z>-768;z-=6)for(let x=-72;x<72;x+=3){
   const p=(xx,zz)=>[xx,terrainH(xx,zz),zz];
   const h=terrainH(x+2,z-4);
-  b.quad(p(x,z),p(x+4,z),p(x+4,z-8),p(x,z-8),terrainColor(x+2,z-4,h),h>17?.35:.06);}
+  b.quad(p(x,z),p(x+3,z),p(x+3,z-6),p(x,z-6),terrainColor(x+2,z-4,h),h>17?.35:.06);}
  /* procedural pine forest with leaf translucency in shader */
  for(let i=0;i<150;i++){const side=i%2?1:-1;
   const x=side*(10.5+hash(i,3)*10),z=-8-i*4.9-hash(i,7)*7;
@@ -164,16 +164,16 @@ const FS='precision mediump float;varying vec3 vPos;varying vec3 vNorm;varying v
 'void main(){vec3 N=normalize(vNorm);'+ 
 'if(uWater>0.5){N=normalize(N+vec3(sin(vPos.x*2.6+uTime*2.4)*0.14+sin(vPos.z*1.7-uTime*3.1)*0.10,0.0,cos(vPos.z*2.2+uTime*2.0)*0.14));}'+ 
 'vec3 V=normalize(uCam-vPos);vec3 L=normalize(vec3(0.55,0.72,0.38));'+ 
-'float diff=max(dot(N,L),0.0);float amb=0.34+0.26*max(N.y,0.0);'+ 
+'float diff=max(dot(N,L),0.0);float amb=0.22+0.16*max(N.y,0.0);'+ 
 'vec3 Hv=normalize(L+V);float spec=pow(max(dot(N,Hv),0.0),mix(16.0,110.0,vSpec))*vSpec;'+ 
 'float clearcoat=pow(max(dot(N,Hv),0.0),220.0)*vSpec*0.9;'+ 
 'float fres=pow(1.0-max(dot(N,V),0.0),3.0);'+ 
 'float trans=pow(max(dot(V,-L),0.0),3.0)*vCol.g*0.55;'+ 
-'vec3 col=vCol*(amb+diff*1.12)+spec*vec3(1.0,0.94,0.82)+clearcoat*vec3(1.0);'+ 
+'vec3 col=vCol*(amb+diff*1.12)+spec*vec3(0.55,0.5,0.42)+clearcoat*vec3(0.45);'+ 
 'col+=fres*vec3(0.35,0.52,0.68)*(0.18+vSpec*0.8);col+=trans*vec3(0.45,0.8,0.3);'+ 
 'if(uWater>0.5){col=mix(col,vec3(0.52,0.74,0.90),fres*0.72+0.16);}'+ 
 'col+=uEmissive*vCol*(1.35+0.45*sin(uTime*4.0));'+ 
-'float dist=length(uCam-vPos);float fog=1.0-exp(-dist*0.0040);'+ 
+'float dist=length(uCam-vPos);float fog=1.0-exp(-dist*0.0015);'+ 
 'col=mix(col,vec3(0.74,0.85,0.92),fog);'+ 
 'col*=vec3(1.07,0.99,0.89);col+=(1.0-diff)*vec3(0.0,0.028,0.045);'+ 
 'gl_FragColor=vec4(col,1.0);}';
@@ -303,7 +303,7 @@ function draw(){if(!gl)return;
   const model=mul(trans(r.x,r.y,r.z),rotZ(T*.7+i));
   drawMesh(buffers.torus,model,vp,cam,r.missed?0.05:1.25,0);} /* emissive light rings */
  /* motion-blur ghosts */
- if(playing)for(let g=3;g>=1;g--){
+ if(false)for(let g=3;g>=1;g--){
   const gm=mul(trans(gx-steer*g*.55,gy-lift*g*.3,gz+g*1.15),mul(rotZ(-steer*.5),rotY(-steer*.22)));
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   drawMesh(buffers.glider,gm,vp,cam,0,0);gl.disable(gl.BLEND);}
