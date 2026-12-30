@@ -348,7 +348,7 @@ function drawParticles(vp){
  gl.drawArrays(gl.POINTS,0,data.length/8);
  gl.depthMask(true);gl.disable(gl.BLEND);gl.deleteBuffer(buf);}
 function draw(){if(!gl)return;
- const cam=[gx*0.82,gy+2.45,gz+10.4];
+ const cam=[gx*0.82,gy+2.85,gz+11.8];
  const view=lookAt(cam,[gx,gy+0.1,gz-12],[-steer*0.38,1,0]);
  const vp=mul(persp(1.08,W/H,0.1,950),view);
  gl.clearColor(0.50,0.70,0.88,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -365,7 +365,7 @@ function draw(){if(!gl)return;
  const shA=clamp(0.24-gy*0.018,0.07,0.24),shS=1+gy*0.10;
  drawMesh(buffers.shadow,mul(trans(gx-1.6,0.09,gz-1),scaleM(3.3*shS,1,1.35*shS)),vp,cam,{alpha:shA,detail:0});
  const model=mul(trans(gx,gy,gz),mul(rotZ(-steer*.80),mul(rotY(-steer*.30),mul(rotX(lift*.16),scaleM(1.22,1.22,1.22)))));
- drawMesh(buffers.jet,model,vp,cam,{metal:.85,detail:3.2});  const wm=mul(trans(gx*0.72-7.0,gy+1.15+Math.sin(T*1.3)*.25,gz+5.6),mul(rotZ(-steer*.65-.16),mul(rotY(-steer*.26),scaleM(.98,.98,.98))));  drawMesh(buffers.jet,wm,vp,cam,{metal:.85,detail:3.2});  drawMesh(buffers.glow,wm,vp,cam,{emissive:2.4,alpha:.8,detail:0});
+ drawMesh(buffers.jet,model,vp,cam,{metal:.85,detail:3.2});  const wm=mul(trans(gx*0.72-6.3,gy+1.5+Math.sin(T*1.3)*.25,gz+1.2),mul(rotZ(-steer*.65-.16),mul(rotY(-steer*.26),scaleM(.98,.98,.98))));  drawMesh(buffers.jet,wm,vp,cam,{metal:.85,detail:3.2});  drawMesh(buffers.glow,wm,vp,cam,{emissive:2.4,alpha:.8,detail:0});
  const flick=1+Math.sin(T*42)*.16+Math.random()*.08;
  drawMesh(buffers.glow,mul(model,scaleM(1,1,flick)),vp,cam,
   {emissive:2.6,alpha:.82,detail:0}); /* emissive engine glow */
