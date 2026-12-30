@@ -178,7 +178,7 @@ const FS='precision mediump float;varying vec3 vPos;varying vec3 vNorm;varying v
 'col*=vec3(1.07,0.99,0.89);col+=(1.0-diff)*vec3(0.0,0.028,0.045);'+ 
 'gl_FragColor=vec4(col,1.0);}';
 const PVS='attribute vec3 aPos;attribute vec4 aCol;attribute float aSize;uniform mat4 uVP;varying vec4 vCol;'+ 
-'void main(){vCol=aCol;vec4 mv=uVP*vec4(aPos,1.0);gl_Position=mv;gl_PointSize=aSize*220.0/max(1.0,-mv.z);}';
+'void main(){vCol=aCol;vec4 mv=uVP*vec4(aPos,1.0);gl_Position=mv;gl_PointSize=min(aSize*150.0/max(1.0,-mv.z),52.0);}';
 const PFS='precision mediump float;varying vec4 vCol;void main(){vec2 d=gl_PointCoord-vec2(0.5);'+ 
 'float a=smoothstep(0.5,0.05,length(d))*vCol.a;if(a<0.01)discard;gl_FragColor=vec4(vCol.rgb,a);}';
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -247,7 +247,7 @@ function update(dt){T+=dt;
  gy=clamp(gy+lift*8.5*dt-0.4*dt,1,10);
  gz-=11*dt;
  /* vapor trails + volumetric smoke puffs from wingtips */
- for(const s of[-1,1]){particles.push({x:gx+s*3.6,y:gy+.75,z:gz+.7,vx:s*1.2-steer*2,vy:.35,vz:3.2,
+ for(const s of[-1,1]){if(Math.random()<.45)particles.push({x:gx+s*3.6,y:gy+.75,z:gz+.7,vx:s*1.2-steer*2,vy:.35,vz:3.2,
   life:0,max:1.25,size:9,col:[1,1,1],grav:.25,grow:26});}
  if(Math.random()<dt*2)particles.push({x:gx+(Math.random()-.5)*24,y:1+Math.random()*3,z:gz-40-Math.random()*70,
   vx:.6,vy:.22,vz:0,life:0,max:4,size:20,col:[.94,.97,1],grav:.05,grow:14});
